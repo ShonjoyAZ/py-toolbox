@@ -29,3 +29,23 @@ byte boundary and negative durations.
 - **Zero dependencies**, fully annotated code that ships a `py.typed` marker,
   no global state and no configuration files.
 
+## Install
+
+```console
+$ pip install py-toolbox
+```
+
+From a clone, the editable install gives you the `pytoolbox` entry point:
+
+```console
+$ git clone https://github.com/ShonjoyAZ/py-toolbox.git
+$ cd py-toolbox
+$ pip install -e .
+```
+
+Without installing anything, the package also runs as a module:
+
+```console
+$ python -m pytoolbox --version
+```
+
