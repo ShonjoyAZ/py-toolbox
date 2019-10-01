@@ -49,3 +49,126 @@ Without installing anything, the package also runs as a module:
 $ python -m pytoolbox --version
 ```
 
+## Usage
+
+### Command line
+
+```console
+$ pytoolbox slug "Café del Mar — Live at 10:30pm!"
+cafe-del-mar-live-at-10-30pm
+
+$ pytoolbox slug "Café del Mar — Live at 10:30pm!" --max-length 12
+cafe-del-mar
+
+$ echo "1h30m" | pytoolbox duration
+5400s (1h 30m)
+
+$ pytoolbox duration 2w 90s
+1209600s (14d)
+90s (1m 30s)
+
+$ pytoolbox size 1023 1024 1048576 5368709120
+1023 B
+1.0 KB
+1.0 MB
+5.0 GB
+
+$ pytoolbox size 1024 --iec
+1.0 KiB
+
+$ pytoolbox wrap "The toolbox keeps every helper pure, typed and covered by tests, so you can copy a function out and drop it into a script." -w 46
+The toolbox keeps every helper pure, typed and
+covered by tests, so you can copy a function
+out and drop it into a script.
+
+$ echo '{"z":1,"a":{"deep":[1,2,3]},"name":"café"}' | pytoolbox json-pretty --sort-keys
+{
+  "a": {
+    "deep": [
+      1,
+      2,
+      3
+    ]
+  },
+  "name": "café",
+  "z": 1
+}
+```
+
+`pytoolbox --help` lists the subcommands; each one supports `-h`:
+
+```console
+$ pytoolbox --help
+usage: pytoolbox [-h] [--version] COMMAND ...
+
+Dependency-free helpers for text, sizes, durations and JSON.
+
+positional arguments:
+  COMMAND
+    slug         turn text into a URL slug
+    size         format byte counts as human sizes
+    duration     parse a duration such as 1h30m
+    wrap         wrap text to a column width
+    json-pretty  pretty-print JSON from a file, string or stdin
+
+options:
+  -h, --help     show this help message and exit
+  --version      show program's version number and exit
+```
+
+Exit codes are `0` on success, `1` for malformed data (invalid JSON) and `2`
+for usage or validation errors (a negative duration, a non-numeric byte count).
+
+### As a library
+
+```python
+from datetime import date
+
+from pytoolbox import (
+    chunks,
+    group_by,
+    human_size,
+    humanize_delta,
+    next_weekday,
+    parse_duration,
+    slugify,
+    truncate,
+    word_wrap,
+)
+
+print(slugify("Ünïcödé Déjà Vu"))
+print(truncate("a very long headline that keeps going", 24))
+print(human_size(1536), "|", human_size(1024 ** 3), "|", human_size(1023))
+print(parse_duration("1h30m"), "->", humanize_delta(parse_duration("1h30m")))
+print(list(chunks(range(5), 2)))
+print(group_by(["ant", "bee", "ape"], key=lambda word: word[0]))
+print(next_weekday(date(2026, 5, 8), "monday"))
+print(word_wrap("small tools, sharp edges, no dependencies", 22))
+```
+
+```console
+$ python demo.py
+unicode-deja-vu
+a very long headline...
+1.5 KB | 1.0 GB | 1023 B
+1:30:00 -> 1h 30m
+[[0, 1], [2, 3], [4]]
+{'a': ['ant', 'ape'], 'b': ['bee']}
+2026-05-11
+small tools, sharp
+edges, no dependencies
+```
+
+Atomic writes and JSON round-trips:
+
+```python
+from pytoolbox import read_json, safe_write, tail, unique_path, write_json
+
+write_json("build/report.json", {"status": "ok", "files": 12})   # temp file + os.replace
+print(read_json("build/report.json")["files"])                   # 12
+print(read_json("build/missing.json", default={}))               # {}
+safe_write("build/notes.txt", "written atomically\n")
+print(tail("build/notes.txt", 1))                                # ['written atomically']
+print(unique_path("build/notes.txt").name)                       # notes-1.txt
+```
+
