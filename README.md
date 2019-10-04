@@ -240,3 +240,6 @@ $ python3 -c "import doctest, pytoolbox.text as t, pytoolbox.files as f, pytoolb
 0
 ```
 
+## License
+
+Released under the [MIT License](LICENSE) — Copyright (c) 2025 Shonjoy.
