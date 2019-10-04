@@ -193,3 +193,30 @@ Digit separators and precision are explicit:
 - `truncate` counts the ellipsis inside the budget, so the result never exceeds
   `max_length`.
 
+## Project structure
+
+```text
+py-toolbox/
+├── pyproject.toml
+├── README.md
+├── CHANGELOG.md
+├── LICENSE
+├── .gitignore
+├── pytoolbox/
+│   ├── __init__.py      # __version__ and re-exported helpers
+│   ├── __main__.py      # python -m pytoolbox
+│   ├── cli.py           # argparse subcommands
+│   ├── text.py
+│   ├── dates.py
+│   ├── files.py
+│   ├── seqs.py
+│   └── py.typed
+└── tests/
+    ├── __init__.py
+    ├── test_text.py
+    ├── test_dates.py
+    ├── test_files.py
+    ├── test_seqs.py
+    └── test_cli.py
+```
+
