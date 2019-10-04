@@ -172,3 +172,24 @@ print(tail("build/notes.txt", 1))                                # ['written ato
 print(unique_path("build/notes.txt").name)                       # notes-1.txt
 ```
 
+## API at a glance
+
+| Module | Public helpers |
+| --- | --- |
+| `pytoolbox.text` | `slugify`, `truncate`, `titlecase_smart`, `word_wrap`, `is_palindrome`, `strip_ansi` |
+| `pytoolbox.dates` | `parse_duration`, `humanize_delta`, `date_range`, `is_weekend`, `next_weekday`, `month_bounds` |
+| `pytoolbox.files` | `human_size`, `safe_write`, `walk_filtered`, `read_json`, `write_json`, `unique_path`, `tail` |
+| `pytoolbox.seqs` | `chunks`, `unique_preserve_order`, `flatten`, `group_by`, `partition`, `sliding_window`, `first_or_none` |
+| `pytoolbox.cli` | `main`, `build_parser` |
+
+Everything above is re-exported from the package root.
+
+Digit separators and precision are explicit:
+
+- `human_size` scales by 1024 and keeps values under one kibibyte in bytes, so
+  `1023` prints `1023 B` and `1024` prints `1.0 KB`.
+- `parse_duration` accepts `w`, `d`, `h`, `m`, `s`, decimals and repeated units
+  (`"1d12h"`), and rejects negatives with `ValueError`.
+- `truncate` counts the ellipsis inside the budget, so the result never exceeds
+  `max_length`.
+
