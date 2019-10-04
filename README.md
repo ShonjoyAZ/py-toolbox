@@ -220,3 +220,23 @@ py-toolbox/
     └── test_cli.py
 ```
 
+## Development
+
+The suite uses `unittest` only, so no extra tooling is required:
+
+```console
+$ python3 -m unittest discover -s tests -t .
+.....................................................................................
+----------------------------------------------------------------------
+Ran 149 tests in 0.040s
+
+OK
+```
+
+Docstrings double as executable examples:
+
+```console
+$ python3 -c "import doctest, pytoolbox.text as t, pytoolbox.files as f, pytoolbox.dates as d, pytoolbox.seqs as s; print(sum(doctest.testmod(m).failed for m in (t, f, d, s)))"
+0
+```
+
