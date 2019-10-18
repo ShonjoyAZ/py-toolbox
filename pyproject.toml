@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "py-toolbox"
-version = "1.1.0"
+version = "1.2.0"
 description = "Dependency-free helpers for text, dates, files and sequences, plus a small CLI."
 readme = "README.md"
 requires-python = ">=3.10"
