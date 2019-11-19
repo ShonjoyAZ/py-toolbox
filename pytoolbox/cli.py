@@ -83,3 +83,10 @@ def _read_text(words: Sequence[str]) -> str:
     return sys.stdin.read()
 
 
+def _stdin_words() -> list[str]:
+    """Read whitespace/comma separated tokens from stdin."""
+    if sys.stdin is None or sys.stdin.isatty():
+        raise ValueError("no input given: pass values as arguments or pipe them on stdin")
+    return [token for token in _NUMBER_SPLIT.split(sys.stdin.read()) if token]
+
+
