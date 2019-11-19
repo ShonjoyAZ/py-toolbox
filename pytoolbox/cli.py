@@ -90,3 +90,9 @@ def _stdin_words() -> list[str]:
     return [token for token in _NUMBER_SPLIT.split(sys.stdin.read()) if token]
 
 
+def _cmd_slug(args: argparse.Namespace) -> int:
+    text = _read_text(args.text)
+    print(slugify(text, args.separator, max_length=args.max_length))
+    return 0
+
+
