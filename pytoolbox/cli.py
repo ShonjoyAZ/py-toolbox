@@ -74,3 +74,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _read_text(words: Sequence[str]) -> str:
+    """Join positional words, or read everything from stdin when there are none."""
+    if words:
+        return " ".join(words)
+    if sys.stdin is None or sys.stdin.isatty():
+        raise ValueError("no input given: pass text as arguments or pipe it on stdin")
+    return sys.stdin.read()
+
+
