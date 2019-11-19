@@ -25,3 +25,52 @@ PROG = "pytoolbox"
 _NUMBER_SPLIT = re.compile(r"[\s,]+")
 
 
+def build_parser() -> argparse.ArgumentParser:
+    """Create the argument parser with every subcommand registered."""
+    parser = argparse.ArgumentParser(
+        prog=PROG,
+        description="Dependency-free helpers for text, sizes, durations and JSON.",
+    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    subparsers = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
+
+    slug = subparsers.add_parser("slug", help="turn text into a URL slug")
+    slug.add_argument("text", nargs="*", help="text to slugify (reads stdin when omitted)")
+    slug.add_argument("-s", "--separator", default="-", help="separator between words (default: -)")
+    slug.add_argument(
+        "-m",
+        "--max-length",
+        type=int,
+        default=None,
+        metavar="N",
+        help="cut the slug to N characters",
+    )
+    slug.set_defaults(handler=_cmd_slug)
+
+    size = subparsers.add_parser("size", help="format byte counts as human sizes")
+    size.add_argument("values", nargs="*", help="byte counts (reads stdin when omitted)")
+    size.add_argument("-p", "--precision", type=int, default=1, help="decimal places (default: 1)")
+    size.add_argument("--iec", action="store_true", help="use KiB/MiB labels instead of KB/MB")
+    size.set_defaults(handler=_cmd_size)
+
+    duration = subparsers.add_parser("duration", help="parse a duration such as 1h30m")
+    duration.add_argument("specs", nargs="*", help="duration strings (reads stdin when omitted)")
+    duration.set_defaults(handler=_cmd_duration)
+
+    wrap = subparsers.add_parser("wrap", help="wrap text to a column width")
+    wrap.add_argument("text", nargs="*", help="text to wrap (reads stdin when omitted)")
+    wrap.add_argument("-w", "--width", type=int, default=79, help="target width (default: 79)")
+    wrap.add_argument("-i", "--indent", default="", help="indent applied to every line")
+    wrap.set_defaults(handler=_cmd_wrap)
+
+    pretty = subparsers.add_parser(
+        "json-pretty", help="pretty-print JSON from a file, string or stdin"
+    )
+    pretty.add_argument("source", nargs="?", default=None, help="JSON file or JSON literal")
+    pretty.add_argument("--indent", type=int, default=2, help="indent width (default: 2)")
+    pretty.add_argument("--sort-keys", action="store_true", help="sort object keys")
+    pretty.set_defaults(handler=_cmd_json_pretty)
+
+    return parser
+
+
