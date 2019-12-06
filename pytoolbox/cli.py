@@ -96,3 +96,16 @@ def _cmd_slug(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_size(args: argparse.Namespace) -> int:
+    tokens = list(args.values) or _stdin_words()
+    if not tokens:
+        raise ValueError("no byte counts given")
+    for token in tokens:
+        try:
+            value = int(token, 10)
+        except ValueError as exc:
+            raise ValueError(f"not a byte count: {token!r}") from exc
+        print(human_size(value, args.precision, binary_units=args.iec))
+    return 0
+
+
