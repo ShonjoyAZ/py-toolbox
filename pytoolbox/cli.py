@@ -121,3 +121,9 @@ def _cmd_duration(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_wrap(args: argparse.Namespace) -> int:
+    text = _read_text(args.text).rstrip("\n")
+    print(word_wrap(text, args.width, initial_indent=args.indent))
+    return 0
+
+
