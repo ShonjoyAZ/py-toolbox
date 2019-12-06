@@ -109,3 +109,15 @@ def _cmd_size(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_duration(args: argparse.Namespace) -> int:
+    specs = list(args.specs) or _stdin_words()
+    if not specs:
+        raise ValueError("no durations given")
+    for spec in specs:
+        delta = parse_duration(spec)
+        seconds = delta.total_seconds()
+        rendered = f"{int(seconds)}" if seconds == int(seconds) else f"{seconds:g}"
+        print(f"{rendered}s ({humanize_delta(delta)})")
+    return 0
+
+
