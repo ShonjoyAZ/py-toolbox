@@ -127,3 +127,20 @@ def _cmd_wrap(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_json_pretty(args: argparse.Namespace) -> int:
+    if args.source is None:
+        if sys.stdin is None or sys.stdin.isatty():
+            raise ValueError("no input given: pass a JSON file, a JSON string or pipe on stdin")
+        raw = sys.stdin.read()
+    else:
+        candidate = Path(args.source)
+        raw = candidate.read_text(encoding="utf-8") if candidate.is_file() else args.source
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        print(f"{PROG}: error: invalid JSON: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(data, indent=args.indent, sort_keys=args.sort_keys, ensure_ascii=False))
+    return 0
+
+
