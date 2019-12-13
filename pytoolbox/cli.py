@@ -144,3 +144,20 @@ def _cmd_json_pretty(args: argparse.Namespace) -> int:
     return 0
 
 
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the CLI and return a process exit code.
+
+    ``0`` means success, ``1`` a data problem such as malformed JSON and ``2``
+    a usage or validation error.
+    """
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    handler = getattr(args, "handler", None)
+    if handler is None:  # pragma: no cover - argparse enforces a subcommand
+        parser.print_help(sys.stderr)
+        return 2
+    try:
+        return handler(args)
+    except (ValueError, TypeError, OSError) as exc:
+        print(f"{PROG}: error: {exc}", file=sys.stderr)
+        return 2
