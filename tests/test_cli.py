@@ -15,3 +15,10 @@ from pytoolbox import __version__
 from pytoolbox.cli import main
 
 
+class _Tty(io.StringIO):
+    """Stand-in for an interactive terminal: no piped input available."""
+
+    def isatty(self) -> bool:
+        return True
+
+
