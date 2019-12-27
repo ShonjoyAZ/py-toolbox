@@ -22,3 +22,13 @@ class _Tty(io.StringIO):
         return True
 
 
+@contextlib.contextmanager
+def patched_stdin(stream: io.StringIO) -> Iterator[None]:
+    original = sys.stdin
+    sys.stdin = stream
+    try:
+        yield
+    finally:
+        sys.stdin = original
+
+
