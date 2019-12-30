@@ -32,3 +32,15 @@ def patched_stdin(stream: io.StringIO) -> Iterator[None]:
         sys.stdin = original
 
 
+def run_cli(argv: Sequence[str], stdin: str | None = None) -> tuple[int, str, str]:
+    """Run ``main`` and return ``(exit_code, stdout, stderr)``."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        if stdin is None:
+            code = main(list(argv))
+        else:
+            with patched_stdin(io.StringIO(stdin)):
+                code = main(list(argv))
+    return code, out.getvalue(), err.getvalue()
+
+
