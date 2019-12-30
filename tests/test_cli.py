@@ -44,3 +44,12 @@ def run_cli(argv: Sequence[str], stdin: str | None = None) -> tuple[int, str, st
     return code, out.getvalue(), err.getvalue()
 
 
+def run_cli_with_tty(argv: Sequence[str]) -> tuple[int, str, str]:
+    """Run ``main`` pretending stdin is an interactive terminal."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        with patched_stdin(_Tty()):
+            code = main(list(argv))
+    return code, out.getvalue(), err.getvalue()
+
+
