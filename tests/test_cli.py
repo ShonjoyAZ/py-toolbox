@@ -53,3 +53,21 @@ def run_cli_with_tty(argv: Sequence[str]) -> tuple[int, str, str]:
     return code, out.getvalue(), err.getvalue()
 
 
+class VersionTests(unittest.TestCase):
+    def test_version_flag(self) -> None:
+        with self.assertRaises(SystemExit) as caught:
+            run_cli(["--version"])
+        self.assertEqual(caught.exception.code, 0)
+
+    def test_version_matches_package(self) -> None:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            main(["--version"])
+        self.assertEqual(out.getvalue().strip(), f"pytoolbox {__version__}")
+
+    def test_subcommand_is_required(self) -> None:
+        with self.assertRaises(SystemExit) as caught:
+            run_cli([])
+        self.assertEqual(caught.exception.code, 2)
+
+
