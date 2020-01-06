@@ -158,3 +158,18 @@ class DurationCommandTests(unittest.TestCase):
         self.assertIn("cannot parse duration", err)
 
 
+class WrapCommandTests(unittest.TestCase):
+    def test_from_arguments(self) -> None:
+        code, out, _ = run_cli(["wrap", "one two three four", "-w", "7"])
+        self.assertEqual((code, out), (0, "one two\nthree\nfour\n"))
+
+    def test_from_stdin_with_indent(self) -> None:
+        code, out, _ = run_cli(["wrap", "-w", "10", "-i", "> "], stdin="alpha beta\n")
+        self.assertEqual((code, out), (0, "> alpha\n> beta\n"))
+
+    def test_invalid_width(self) -> None:
+        code, _, err = run_cli(["wrap", "text", "-w", "0"])
+        self.assertEqual(code, 2)
+        self.assertIn("width must be >= 1", err)
+
+
