@@ -81,3 +81,28 @@ class HelpTests(unittest.TestCase):
             self.assertIn(command, text)
 
 
+class SlugCommandTests(unittest.TestCase):
+    def test_from_arguments(self) -> None:
+        code, out, err = run_cli(["slug", "Café", "del", "Mar!"])
+        self.assertEqual((code, out, err), (0, "cafe-del-mar\n", ""))
+
+    def test_from_stdin(self) -> None:
+        code, out, _ = run_cli(["slug"], stdin="Ünïcödé Déjà Vu\n")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "unicode-deja-vu\n")
+
+    def test_separator_and_max_length(self) -> None:
+        self.assertEqual(run_cli(["slug", "hello world", "-s", "_"])[1], "hello_world\n")
+        self.assertEqual(run_cli(["slug", "hello world", "-m", "6"])[1], "hello\n")
+
+    def test_empty_replacement(self) -> None:
+        code, out, _ = run_cli(["slug", "!!!"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "\n")
+
+    def test_missing_input_reports_usage_error(self) -> None:
+        code, out, err = run_cli_with_tty(["slug"])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("no input given", err)
+
+
