@@ -71,3 +71,13 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, 2)
 
 
+class HelpTests(unittest.TestCase):
+    def test_help_lists_every_subcommand(self) -> None:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
+            main(["--help"])
+        text = out.getvalue()
+        for command in ("slug", "size", "duration", "wrap", "json-pretty"):
+            self.assertIn(command, text)
+
+
