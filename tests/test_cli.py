@@ -106,3 +106,29 @@ class SlugCommandTests(unittest.TestCase):
         self.assertIn("no input given", err)
 
 
+class SizeCommandTests(unittest.TestCase):
+    def test_from_arguments(self) -> None:
+        code, out, _ = run_cli(["size", "1023", "1024"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "1023 B\n1.0 KB\n")
+
+    def test_from_stdin(self) -> None:
+        code, out, _ = run_cli(["size"], stdin="1024, 2048 512\n")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "1.0 KB\n2.0 KB\n512 B\n")
+
+    def test_precision_and_iec_flags(self) -> None:
+        self.assertEqual(run_cli(["size", "1536", "-p", "0"])[1], "2 KB\n")
+        self.assertEqual(run_cli(["size", "1024", "--iec"])[1], "1.0 KiB\n")
+
+    def test_invalid_value(self) -> None:
+        code, out, err = run_cli(["size", "12kb"])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("not a byte count", err)
+
+    def test_empty_stdin(self) -> None:
+        code, _, err = run_cli(["size"], stdin="")
+        self.assertEqual(code, 2)
+        self.assertIn("no byte counts", err)
+
+
