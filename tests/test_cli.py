@@ -132,3 +132,29 @@ class SizeCommandTests(unittest.TestCase):
         self.assertIn("no byte counts", err)
 
 
+class DurationCommandTests(unittest.TestCase):
+    def test_from_arguments(self) -> None:
+        code, out, _ = run_cli(["duration", "1h30m"])
+        self.assertEqual((code, out), (0, "5400s (1h 30m)\n"))
+
+    def test_multiple_specs(self) -> None:
+        code, out, _ = run_cli(["duration", "1h", "30m", "1.5s"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "3600s (1h)\n1800s (30m)\n1.5s (1s)\n")
+
+    def test_from_stdin(self) -> None:
+        code, out, _ = run_cli(["duration"], stdin="2d\n90\n")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "172800s (2d)\n90s (1m 30s)\n")
+
+    def test_negative_duration_is_a_usage_error(self) -> None:
+        code, out, err = run_cli(["duration", "--", "-1h"])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("negative durations", err)
+
+    def test_unparsable_duration(self) -> None:
+        code, _, err = run_cli(["duration", "1x"])
+        self.assertEqual(code, 2)
+        self.assertIn("cannot parse duration", err)
+
+
