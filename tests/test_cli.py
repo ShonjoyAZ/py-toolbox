@@ -208,3 +208,5 @@ class JsonPrettyCommandTests(unittest.TestCase):
         self.assertIn("no input given", err)
 
 
+if __name__ == "__main__":
+    unittest.main()
