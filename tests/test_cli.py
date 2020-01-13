@@ -173,3 +173,38 @@ class WrapCommandTests(unittest.TestCase):
         self.assertIn("width must be >= 1", err)
 
 
+class JsonPrettyCommandTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_from_literal(self) -> None:
+        code, out, _ = run_cli(["json-pretty", '{"b":2,"a":1}', "--sort-keys"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out), {"a": 1, "b": 2})
+        self.assertEqual(out, '{\n  "a": 1,\n  "b": 2\n}\n')
+
+    def test_from_file(self) -> None:
+        path = self.root / "data.json"
+        path.write_text('{"name": "café"}', encoding="utf-8")
+        code, out, _ = run_cli(["json-pretty", str(path)])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, '{\n  "name": "café"\n}\n')
+
+    def test_from_stdin_with_indent(self) -> None:
+        code, out, _ = run_cli(["json-pretty", "--indent", "4"], stdin='{"a": [1]}')
+        self.assertEqual(code, 0)
+        self.assertEqual(out, '{\n    "a": [\n        1\n    ]\n}\n')
+
+    def test_malformed_json(self) -> None:
+        code, out, err = run_cli(["json-pretty", "{bad"])
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("invalid JSON", err)
+
+    def test_missing_input(self) -> None:
+        code, _, err = run_cli_with_tty(["json-pretty"])
+        self.assertEqual(code, 2)
+        self.assertIn("no input given", err)
+
+
