@@ -97,3 +97,40 @@ def parse_duration(spec: str) -> timedelta:
     return timedelta(seconds=total)
 
 
+def humanize_delta(delta: timedelta, parts: int = 2, *, long: bool = False) -> str:
+    """Format *delta* as a compact, human readable span.
+
+    Only the ``parts`` largest non-zero units are shown, in whole units
+    (sub-second remainders are truncated). With ``long=True`` the unit names are
+    spelled out.
+
+    >>> humanize_delta(timedelta(hours=1, minutes=30))
+    '1h 30m'
+    >>> humanize_delta(timedelta(days=2, hours=3), long=True)
+    '2 days 3 hours'
+    >>> humanize_delta(timedelta(0))
+    '0s'
+    """
+    if not isinstance(delta, timedelta):
+        raise TypeError(f"delta must be a timedelta, got {type(delta).__name__}")
+    if parts < 1:
+        raise ValueError(f"parts must be >= 1, got {parts}")
+
+    sign = "-" if delta.total_seconds() < 0 else ""
+    remaining = int(abs(delta.total_seconds()))
+    pieces: list[str] = []
+    for short, singular, plural, size in _HUMAN_UNITS:
+        count, remaining = divmod(remaining, size)
+        if not count:
+            continue
+        if long:
+            pieces.append(f"{count} {singular if count == 1 else plural}")
+        else:
+            pieces.append(f"{count}{short}")
+        if len(pieces) == parts:
+            break
+    if not pieces:
+        return sign + ("0 seconds" if long else "0s")
+    return sign + " ".join(pieces)
+
+
