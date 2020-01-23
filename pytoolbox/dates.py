@@ -57,3 +57,43 @@ _WEEKDAY_NAMES: dict[str, int] = {
 }
 
 
+def parse_duration(spec: str) -> timedelta:
+    """Parse a compact duration such as ``"1h30m"`` into a :class:`timedelta`.
+
+    Units are ``w`` (weeks), ``d`` (days), ``h`` (hours), ``m`` (minutes) and
+    ``s`` (seconds). They may repeat, appear in any order and carry decimals.
+    A bare number is interpreted as seconds.
+
+    >>> parse_duration("1h30m")
+    datetime.timedelta(seconds=5400)
+    >>> parse_duration("90")
+    datetime.timedelta(seconds=90)
+    >>> parse_duration("1.5h")
+    datetime.timedelta(seconds=5400)
+    """
+    if not isinstance(spec, str):
+        raise TypeError(f"spec must be a str, got {type(spec).__name__}")
+    text = spec.strip()
+    if not text:
+        raise ValueError("duration string is empty")
+    if text.startswith("-"):
+        raise ValueError(f"negative durations are not supported: {spec!r}")
+    if text.startswith("+"):
+        text = text[1:].lstrip()
+
+    if _BARE_NUMBER.fullmatch(text):
+        return timedelta(seconds=float(text))
+
+    tokens = list(_DURATION_TOKEN.finditer(text))
+    if not tokens:
+        raise ValueError(f"cannot parse duration: {spec!r}")
+    leftover = _DURATION_TOKEN.sub("", text).strip()
+    if leftover:
+        raise ValueError(f"cannot parse duration: {spec!r} (unexpected {leftover!r})")
+
+    total = 0.0
+    for token in tokens:
+        total += float(token.group("value")) * _UNIT_SECONDS[token.group("unit").lower()]
+    return timedelta(seconds=total)
+
+
