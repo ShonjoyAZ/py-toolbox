@@ -134,3 +134,28 @@ def humanize_delta(delta: timedelta, parts: int = 2, *, long: bool = False) -> s
     return sign + " ".join(pieces)
 
 
+def date_range(
+    start: date,
+    end: date,
+    step_days: int = 1,
+    *,
+    inclusive: bool = True,
+) -> Iterator[date]:
+    """Yield dates from *start* towards *end* in ``step_days`` increments.
+
+    The range is empty when *start* is after *end*.
+
+    >>> [d.isoformat() for d in date_range(date(2024, 1, 1), date(2024, 1, 4))]
+    ['2024-01-01', '2024-01-02', '2024-01-03', '2024-01-04']
+    >>> [d.isoformat() for d in date_range(date(2024, 1, 1), date(2024, 1, 4), inclusive=False)]
+    ['2024-01-01', '2024-01-02', '2024-01-03']
+    """
+    if step_days < 1:
+        raise ValueError(f"step_days must be >= 1, got {step_days}")
+    step = timedelta(days=step_days)
+    current = start
+    while current < end or (inclusive and current == end):
+        yield current
+        current += step
+
+
