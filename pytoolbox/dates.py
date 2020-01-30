@@ -159,3 +159,13 @@ def date_range(
         current += step
 
 
+def is_weekend(day: date) -> bool:
+    """Return ``True`` for Saturday and Sunday.
+
+    >>> is_weekend(date(2024, 3, 2)), is_weekend(date(2024, 3, 4))
+    (True, False)
+    """
+    _require_date_like(day)
+    return day.weekday() >= 5
+
+
