@@ -169,3 +169,23 @@ def is_weekend(day: date) -> bool:
     return day.weekday() >= 5
 
 
+def next_weekday(day: date, *targets: int | str) -> date:
+    """Return the first date *after* *day* falling on one of *targets*.
+
+    Targets are weekday numbers (``0`` is Monday) or names such as
+    ``"monday"``/``"mon"``. With no targets the next Monday is returned.
+
+    >>> next_weekday(date(2024, 3, 1))          # Friday -> Monday
+    datetime.date(2024, 3, 4)
+    >>> next_weekday(date(2024, 3, 1), "saturday")
+    datetime.date(2024, 3, 2)
+    """
+    _require_date_like(day)
+    resolved = _resolve_weekdays(targets)
+    for offset in range(1, 8):
+        candidate = day + timedelta(days=offset)
+        if candidate.weekday() in resolved:
+            return candidate
+    raise AssertionError("unreachable: every weekday repeats within 7 days")
+
+
