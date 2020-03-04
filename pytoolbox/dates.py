@@ -189,3 +189,26 @@ def next_weekday(day: date, *targets: int | str) -> date:
     raise AssertionError("unreachable: every weekday repeats within 7 days")
 
 
+def _resolve_weekdays(targets: tuple[int | str, ...]) -> set[int]:
+    """Normalise weekday targets (numbers or names) into a set of ints."""
+    if not targets:
+        return {0}
+    resolved: set[int] = set()
+    for target in targets:
+        if isinstance(target, bool):
+            raise TypeError("weekday targets must be ints (0-6) or names")
+        if isinstance(target, int):
+            if not 0 <= target <= 6:
+                raise ValueError(f"weekday number must be between 0 and 6, got {target}")
+            resolved.add(target)
+            continue
+        if isinstance(target, str):
+            key = target.strip().lower()
+            if key not in _WEEKDAY_NAMES:
+                raise ValueError(f"unknown weekday name: {target!r}")
+            resolved.add(_WEEKDAY_NAMES[key])
+            continue
+        raise TypeError(f"unsupported weekday target: {target!r}")
+    return resolved
+
+
