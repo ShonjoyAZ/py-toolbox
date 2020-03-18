@@ -212,3 +212,16 @@ def _resolve_weekdays(targets: tuple[int | str, ...]) -> set[int]:
     return resolved
 
 
+def month_bounds(day: date) -> tuple[date, date]:
+    """Return the first and last day of the month containing *day*.
+
+    >>> month_bounds(date(2024, 2, 14))
+    (datetime.date(2024, 2, 1), datetime.date(2024, 2, 29))
+    >>> month_bounds(date(2023, 2, 14))
+    (datetime.date(2023, 2, 1), datetime.date(2023, 2, 28))
+    """
+    _require_date_like(day)
+    last_day = calendar.monthrange(day.year, day.month)[1]
+    return date(day.year, day.month, 1), date(day.year, day.month, last_day)
+
+
