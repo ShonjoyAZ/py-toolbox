@@ -225,3 +225,7 @@ def month_bounds(day: date) -> tuple[date, date]:
     return date(day.year, day.month, 1), date(day.year, day.month, last_day)
 
 
+def _require_date_like(day: object) -> None:
+    """Reject anything that is not a :class:`date` or :class:`datetime`."""
+    if not isinstance(day, (date, datetime)):
+        raise TypeError(f"expected a date, got {type(day).__name__}")
