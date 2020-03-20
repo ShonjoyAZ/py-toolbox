@@ -87,3 +87,33 @@ class HumanizeDeltaTests(unittest.TestCase):
             humanize_delta(60)  # type: ignore[arg-type]
 
 
+class DateRangeTests(unittest.TestCase):
+    def test_inclusive_by_default(self) -> None:
+        days = list(date_range(date(2024, 1, 1), date(2024, 1, 4)))
+        self.assertEqual(
+            [day.isoformat() for day in days],
+            ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04"],
+        )
+
+    def test_exclusive_end(self) -> None:
+        days = list(date_range(date(2024, 1, 1), date(2024, 1, 4), inclusive=False))
+        self.assertEqual(len(days), 3)
+        self.assertEqual(days[-1], date(2024, 1, 3))
+
+    def test_step(self) -> None:
+        days = list(date_range(date(2024, 1, 1), date(2024, 1, 31), step_days=10))
+        self.assertEqual(
+            [day.isoformat() for day in days],
+            ["2024-01-01", "2024-01-11", "2024-01-21", "2024-01-31"],
+        )
+
+    def test_single_day_and_reverse(self) -> None:
+        self.assertEqual(list(date_range(date(2024, 5, 5), date(2024, 5, 5))), [date(2024, 5, 5)])
+        self.assertEqual(list(date_range(date(2024, 5, 5), date(2024, 5, 5), inclusive=False)), [])
+        self.assertEqual(list(date_range(date(2024, 5, 5), date(2024, 5, 4))), [])
+
+    def test_invalid_step(self) -> None:
+        with self.assertRaises(ValueError):
+            list(date_range(date(2024, 1, 1), date(2024, 1, 2), step_days=0))
+
+
