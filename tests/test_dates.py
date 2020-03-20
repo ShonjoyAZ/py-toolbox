@@ -57,3 +57,33 @@ class ParseDurationTests(unittest.TestCase):
             parse_duration(60)  # type: ignore[arg-type]
 
 
+class HumanizeDeltaTests(unittest.TestCase):
+    def test_two_units_by_default(self) -> None:
+        self.assertEqual(humanize_delta(timedelta(hours=1, minutes=30)), "1h 30m")
+        self.assertEqual(humanize_delta(timedelta(days=2, hours=3, seconds=9)), "2d 3h")
+
+    def test_zero(self) -> None:
+        self.assertEqual(humanize_delta(timedelta(0)), "0s")
+        self.assertEqual(humanize_delta(timedelta(microseconds=100_000)), "0s")
+        self.assertEqual(humanize_delta(timedelta(0), long=True), "0 seconds")
+
+    def test_negative_deltas(self) -> None:
+        self.assertEqual(humanize_delta(timedelta(minutes=-90)), "-1h 30m")
+
+    def test_parts_limit(self) -> None:
+        delta = timedelta(days=1, hours=2, minutes=3, seconds=4)
+        self.assertEqual(humanize_delta(delta, parts=1), "1d")
+        self.assertEqual(humanize_delta(delta, parts=3), "1d 2h 3m")
+        self.assertEqual(humanize_delta(delta, parts=10), "1d 2h 3m 4s")
+
+    def test_long_form(self) -> None:
+        self.assertEqual(humanize_delta(timedelta(days=1, hours=1), long=True), "1 day 1 hour")
+        self.assertEqual(humanize_delta(timedelta(days=2, hours=3), long=True), "2 days 3 hours")
+
+    def test_validation(self) -> None:
+        with self.assertRaises(ValueError):
+            humanize_delta(timedelta(seconds=1), parts=0)
+        with self.assertRaises(TypeError):
+            humanize_delta(60)  # type: ignore[arg-type]
+
+
