@@ -130,3 +130,28 @@ class WeekendTests(unittest.TestCase):
             is_weekend("2024-03-02")  # type: ignore[arg-type]
 
 
+class NextWeekdayTests(unittest.TestCase):
+    def test_defaults_to_monday(self) -> None:
+        self.assertEqual(next_weekday(date(2024, 3, 1)), date(2024, 3, 4))
+        self.assertEqual(next_weekday(date(2024, 3, 4)), date(2024, 3, 11))
+
+    def test_names_and_numbers(self) -> None:
+        self.assertEqual(next_weekday(date(2024, 3, 1), "saturday"), date(2024, 3, 2))
+        self.assertEqual(next_weekday(date(2024, 3, 1), 5), date(2024, 3, 2))
+        self.assertEqual(next_weekday(date(2024, 3, 1), "SAT"), date(2024, 3, 2))
+        self.assertEqual(next_weekday(date(2024, 3, 1), "sat", "sun"), date(2024, 3, 2))
+        self.assertEqual(next_weekday(date(2024, 3, 1), 6, 5), date(2024, 3, 2))
+
+    def test_result_is_strictly_after_input(self) -> None:
+        thursday = date(2024, 3, 7)
+        self.assertEqual(next_weekday(thursday, "thursday"), date(2024, 3, 14))
+
+    def test_validation(self) -> None:
+        with self.assertRaises(ValueError):
+            next_weekday(date(2024, 3, 1), 7)
+        with self.assertRaises(ValueError):
+            next_weekday(date(2024, 3, 1), "funday")
+        with self.assertRaises(TypeError):
+            next_weekday(date(2024, 3, 1), None)  # type: ignore[arg-type]
+
+
