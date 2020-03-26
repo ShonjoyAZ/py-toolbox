@@ -117,3 +117,16 @@ class DateRangeTests(unittest.TestCase):
             list(date_range(date(2024, 1, 1), date(2024, 1, 2), step_days=0))
 
 
+class WeekendTests(unittest.TestCase):
+    def test_weekend_detection(self) -> None:
+        self.assertTrue(is_weekend(date(2024, 3, 2)))  # Saturday
+        self.assertTrue(is_weekend(date(2024, 3, 3)))  # Sunday
+        self.assertFalse(is_weekend(date(2024, 3, 4)))  # Monday
+        self.assertFalse(is_weekend(date(2024, 3, 1)))  # Friday
+
+    def test_accepts_datetime(self) -> None:
+        self.assertTrue(is_weekend(datetime(2024, 3, 2, 12, 0)))
+        with self.assertRaises(TypeError):
+            is_weekend("2024-03-02")  # type: ignore[arg-type]
+
+
