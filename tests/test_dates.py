@@ -155,3 +155,19 @@ class NextWeekdayTests(unittest.TestCase):
             next_weekday(date(2024, 3, 1), None)  # type: ignore[arg-type]
 
 
+class MonthBoundsTests(unittest.TestCase):
+    def test_regular_month(self) -> None:
+        self.assertEqual(month_bounds(date(2024, 4, 17)), (date(2024, 4, 1), date(2024, 4, 30)))
+
+    def test_february_leap_and_common_years(self) -> None:
+        self.assertEqual(month_bounds(date(2024, 2, 14)), (date(2024, 2, 1), date(2024, 2, 29)))
+        self.assertEqual(month_bounds(date(2023, 2, 14)), (date(2023, 2, 1), date(2023, 2, 28)))
+
+    def test_december(self) -> None:
+        self.assertEqual(month_bounds(date(2024, 12, 31)), (date(2024, 12, 1), date(2024, 12, 31)))
+
+    def test_validation(self) -> None:
+        with self.assertRaises(TypeError):
+            month_bounds("2024-12-31")  # type: ignore[arg-type]
+
+
