@@ -171,3 +171,5 @@ class MonthBoundsTests(unittest.TestCase):
             month_bounds("2024-12-31")  # type: ignore[arg-type]
 
 
+if __name__ == "__main__":
+    unittest.main()
