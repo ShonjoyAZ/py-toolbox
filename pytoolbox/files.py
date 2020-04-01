@@ -60,3 +60,39 @@ def human_size(num_bytes: int | float, precision: int = 1, *, binary_units: bool
     return f"{sign}{value:.{precision}f} {units[index]}"
 
 
+def safe_write(
+    path: str | os.PathLike[str],
+    data: str,
+    *,
+    encoding: str = "utf-8",
+    newline: str | None = None,
+) -> Path:
+    """Write *data* to *path* atomically via a temporary file and a rename.
+
+    Missing parent directories are created. If anything goes wrong the target
+    keeps its previous contents and the temporary file is removed.
+
+    >>> target = safe_write("/tmp/pytoolbox-demo.txt", "hello\\n")
+    >>> target.read_text()
+    'hello\\n'
+    """
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    handle, temp_name = tempfile.mkstemp(
+        dir=str(target.parent),
+        prefix=f".{target.name}.",
+        suffix=".tmp",
+    )
+    try:
+        with os.fdopen(handle, "w", encoding=encoding, newline=newline) as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, target)
+    except BaseException:
+        with suppress(FileNotFoundError):
+            os.unlink(temp_name)
+        raise
+    return target
+
+
