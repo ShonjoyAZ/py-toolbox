@@ -31,3 +31,32 @@ BYTES_PER_UNIT = 1024
 _MISSING = object()
 
 
+def human_size(num_bytes: int | float, precision: int = 1, *, binary_units: bool = False) -> str:
+    """Render a byte count with a unit suffix.
+
+    Sizes are scaled by 1024; values below 1024 stay in bytes without decimals
+    so the boundary is easy to read.
+
+    >>> human_size(1023)
+    '1023 B'
+    >>> human_size(1024)
+    '1.0 KB'
+    >>> human_size(1536)
+    '1.5 KB'
+    >>> human_size(1024 ** 3, binary_units=True)
+    '1.0 GiB'
+    """
+    if precision < 0:
+        raise ValueError(f"precision must be >= 0, got {precision}")
+    units = IEC_UNITS if binary_units else BINARY_UNITS
+    sign = "-" if num_bytes < 0 else ""
+    value = float(abs(num_bytes))
+    index = 0
+    while value >= BYTES_PER_UNIT and index < len(units) - 1:
+        value /= BYTES_PER_UNIT
+        index += 1
+    if index == 0:
+        return f"{sign}{int(value)} {units[0]}"
+    return f"{sign}{value:.{precision}f} {units[index]}"
+
+
