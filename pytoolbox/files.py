@@ -96,3 +96,42 @@ def safe_write(
     return target
 
 
+def walk_filtered(
+    root: str | os.PathLike[str],
+    *,
+    include: tuple[str, ...] | list[str] = (),
+    exclude: tuple[str, ...] | list[str] = (),
+) -> list[Path]:
+    """Walk *root* recursively and return the files passing the glob filters.
+
+    Patterns are matched against the file name and its POSIX path relative to
+    *root*. Directory names are matched too, so ``exclude=["__pycache__"]``
+    drops everything inside those folders. Results are sorted for stable output.
+
+    >>> names = [path.name for path in walk_filtered("tests", include=["test_*.py"])]
+    >>> names[:2]
+    ['test_cli.py', 'test_dates.py']
+    >>> len(names)
+    5
+    """
+    base = Path(root)
+    if not base.is_dir():
+        raise NotADirectoryError(f"not a directory: {base}")
+    includes = tuple(include)
+    excludes = tuple(exclude)
+    matches: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames.sort()
+        for filename in sorted(filenames):
+            full = Path(dirpath) / filename
+            relative = full.relative_to(base).as_posix()
+            if any(_pattern_matches(pattern, relative, filename) for pattern in excludes):
+                continue
+            if includes and not any(
+                _pattern_matches(pattern, relative, filename) for pattern in includes
+            ):
+                continue
+            matches.append(full)
+    return sorted(matches)
+
+
