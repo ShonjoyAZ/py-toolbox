@@ -135,3 +135,15 @@ def walk_filtered(
     return sorted(matches)
 
 
+def _pattern_matches(pattern: str, relative: str, name: str) -> bool:
+    """Return True when *pattern* matches the file name, path or a parent dir."""
+    if fnmatch.fnmatchcase(name, pattern) or fnmatch.fnmatchcase(relative, pattern):
+        return True
+    if any(char in pattern for char in "*?["):
+        return False
+    parts = relative.split("/")
+    if pattern in parts[:-1]:
+        return True
+    return relative == pattern
+
+
