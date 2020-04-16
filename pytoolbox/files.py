@@ -170,3 +170,21 @@ def read_json(
     return json.loads(raw)
 
 
+def write_json(
+    path: str | os.PathLike[str],
+    data: Any,
+    *,
+    indent: int | None = 2,
+    sort_keys: bool = False,
+    encoding: str = "utf-8",
+) -> Path:
+    """Serialise *data* as JSON into *path* atomically, ending with a newline.
+
+    >>> target = write_json("/tmp/pytoolbox-demo.json", {"b": 2, "a": 1}, sort_keys=True)
+    >>> target.read_text()
+    '{\\n  "a": 1,\\n  "b": 2\\n}\\n'
+    """
+    payload = json.dumps(data, indent=indent, sort_keys=sort_keys, ensure_ascii=False) + "\n"
+    return safe_write(path, payload, encoding=encoding)
+
+
