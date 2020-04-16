@@ -147,3 +147,26 @@ def _pattern_matches(pattern: str, relative: str, name: str) -> bool:
     return relative == pattern
 
 
+def read_json(
+    path: str | os.PathLike[str],
+    *,
+    default: Any = _MISSING,
+    encoding: str = "utf-8",
+) -> Any:
+    """Load JSON from *path*.
+
+    A missing file returns *default* when one is supplied; otherwise the
+    underlying :class:`FileNotFoundError` propagates.
+
+    >>> read_json("/tmp/does-not-exist.json", default={})
+    {}
+    """
+    try:
+        raw = Path(path).read_text(encoding=encoding)
+    except FileNotFoundError:
+        if default is _MISSING:
+            raise
+        return default
+    return json.loads(raw)
+
+
