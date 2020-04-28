@@ -188,3 +188,25 @@ def write_json(
     return safe_write(path, payload, encoding=encoding)
 
 
+def unique_path(path: str | os.PathLike[str]) -> Path:
+    """Return the first free path, adding a ``-N`` suffix before the extension.
+
+    >>> from pathlib import Path
+    >>> import tempfile
+    >>> folder = Path(tempfile.mkdtemp())
+    >>> print((folder / "report.txt").write_text("x"))
+    1
+    >>> unique_path(folder / "report.txt").name
+    'report-1.txt'
+    """
+    target = Path(path)
+    if not target.exists():
+        return target
+    index = 1
+    while True:
+        candidate = target.with_name(f"{target.stem}-{index}{target.suffix}")
+        if not candidate.exists():
+            return candidate
+        index += 1
+
+
