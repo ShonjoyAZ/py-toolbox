@@ -210,3 +210,37 @@ def unique_path(path: str | os.PathLike[str]) -> Path:
         index += 1
 
 
+def tail(
+    path: str | os.PathLike[str],
+    lines: int = 10,
+    *,
+    encoding: str = "utf-8",
+) -> list[str]:
+    """Return the last *lines* lines of *path*, without trailing newlines.
+
+    The file is read from the end in blocks, so large logs stay cheap.
+
+    >>> Path("/tmp/pytoolbox-tail.txt").write_text("a\\nb\\nc\\n")
+    6
+    >>> tail("/tmp/pytoolbox-tail.txt", 2)
+    ['b', 'c']
+    """
+    if lines < 0:
+        raise ValueError(f"lines must be >= 0, got {lines}")
+    if lines == 0:
+        return []
+    target = Path(path)
+    block_size = 8192
+    with target.open("rb") as stream:
+        stream.seek(0, os.SEEK_END)
+        position = stream.tell()
+        buffer = b""
+        while position > 0 and buffer.count(b"\n") <= lines:
+            read_size = min(block_size, position)
+            position -= read_size
+            stream.seek(position)
+            buffer = stream.read(read_size) + buffer
+    text = buffer.decode(encoding, errors="replace").rstrip("\n")
+    if not text:
+        return []
+    return text.split("\n")[-lines:]
