@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## [1.4.0] - 2020-04-29
+
+- feat(files): add human_size
+- feat(files): add safe_write
+- feat(files): add walk_filtered
+- feat(files): extend files.py
+- feat(files): add read_json
+- feat(files): add write_json
+- feat(files): add unique_path
+- feat(files): add tail
+
 ## [1.3.0] - 2020-02-11
 
 - test: cover WrapCommandTests
