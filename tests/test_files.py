@@ -48,3 +48,38 @@ class HumanSizeTests(unittest.TestCase):
             human_size(1024, precision=-1)
 
 
+class SafeWriteTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_writes_and_creates_parents(self) -> None:
+        target = safe_write(self.root / "nested" / "file.txt", "hello\n")
+        self.assertEqual(target.read_text(encoding="utf-8"), "hello\n")
+
+    def test_overwrites_existing_content(self) -> None:
+        path = self.root / "file.txt"
+        path.write_text("old content that is longer", encoding="utf-8")
+        safe_write(path, "new")
+        self.assertEqual(path.read_text(encoding="utf-8"), "new")
+
+    def test_leaves_no_temp_files_behind(self) -> None:
+        safe_write(self.root / "file.txt", "data")
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["file.txt"])
+
+    def test_failed_write_keeps_target_and_cleans_up(self) -> None:
+        blocked = self.root / "blocked"
+        blocked.mkdir()
+        (blocked / "keep.txt").write_text("keep", encoding="utf-8")
+        with self.assertRaises(OSError):
+            safe_write(blocked, "cannot replace a directory")
+        self.assertTrue(blocked.is_dir())
+        self.assertEqual((blocked / "keep.txt").read_text(encoding="utf-8"), "keep")
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["blocked"])
+
+    def test_custom_encoding(self) -> None:
+        target = safe_write(self.root / "latin.txt", "café", encoding="latin-1")
+        self.assertEqual(target.read_bytes(), b"caf\xe9")
+
+
