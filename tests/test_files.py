@@ -153,3 +153,37 @@ class WalkFilteredTests(unittest.TestCase):
             walk_filtered(self.root / "nope")
 
 
+class JsonTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_roundtrip(self) -> None:
+        payload = {"name": "café", "tags": ["a", "b"], "count": 2}
+        path = write_json(self.root / "data.json", payload)
+        self.assertEqual(read_json(path), payload)
+
+    def test_write_is_pretty_and_newline_terminated(self) -> None:
+        path = write_json(self.root / "data.json", {"a": 1})
+        self.assertEqual(path.read_text(encoding="utf-8"), '{\n  "a": 1\n}\n')
+
+    def test_sort_keys_and_indent(self) -> None:
+        path = write_json(self.root / "sorted.json", {"b": 1, "a": 2}, sort_keys=True)
+        self.assertEqual(path.read_text(encoding="utf-8"), '{\n  "a": 2,\n  "b": 1\n}\n')
+        compact = write_json(self.root / "compact.json", {"b": 1, "a": 2}, indent=None)
+        self.assertEqual(compact.read_text(encoding="utf-8"), '{"b": 1, "a": 2}\n')
+
+    def test_missing_file(self) -> None:
+        with self.assertRaises(FileNotFoundError):
+            read_json(self.root / "absent.json")
+        self.assertEqual(read_json(self.root / "absent.json", default={}), {})
+        self.assertIsNone(read_json(self.root / "absent.json", default=None))
+
+    def test_invalid_json(self) -> None:
+        broken = self.root / "broken.json"
+        broken.write_text("{nope", encoding="utf-8")
+        with self.assertRaises(json.JSONDecodeError):
+            read_json(broken)
+
+
