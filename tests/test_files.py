@@ -83,3 +83,73 @@ class SafeWriteTests(unittest.TestCase):
         self.assertEqual(target.read_bytes(), b"caf\xe9")
 
 
+class WalkFilteredTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        for relative in (
+            "a.py",
+            "b.txt",
+            "build/e.js",
+            "pkg/c.py",
+            "pkg/deep/d.py",
+            "pkg/__pycache__/e.pyc",
+        ):
+            path = self.root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x", encoding="utf-8")
+
+    def names(self, paths: list[Path]) -> list[str]:
+        return [path.relative_to(self.root).as_posix() for path in paths]
+
+    def test_walks_everything_by_default(self) -> None:
+        self.assertEqual(
+            self.names(walk_filtered(self.root)),
+            [
+                "a.py",
+                "b.txt",
+                "build/e.js",
+                "pkg/__pycache__/e.pyc",
+                "pkg/c.py",
+                "pkg/deep/d.py",
+            ],
+        )
+
+    def test_include_globs(self) -> None:
+        self.assertEqual(
+            self.names(walk_filtered(self.root, include=["*.py"])),
+            ["a.py", "pkg/c.py", "pkg/deep/d.py"],
+        )
+        # fnmatch stars cross directory separators, so pkg/*.py is unbounded.
+        self.assertEqual(
+            self.names(walk_filtered(self.root, include=["pkg/*.py"])),
+            ["pkg/c.py", "pkg/deep/d.py"],
+        )
+        self.assertEqual(self.names(walk_filtered(self.root, include=["*.md"])), [])
+
+    def test_exclude_globs_and_directories(self) -> None:
+        self.assertEqual(
+            self.names(walk_filtered(self.root, exclude=["*.pyc", "__pycache__", "build"])),
+            ["a.py", "b.txt", "pkg/c.py", "pkg/deep/d.py"],
+        )
+        self.assertEqual(
+            self.names(walk_filtered(self.root, exclude=["pkg/*"])),
+            ["a.py", "b.txt", "build/e.js"],
+        )
+
+    def test_include_and_exclude_combine(self) -> None:
+        self.assertEqual(
+            self.names(walk_filtered(self.root, include=["*.py"], exclude=["pkg/deep/*"])),
+            ["a.py", "pkg/c.py"],
+        )
+
+    def test_results_are_sorted(self) -> None:
+        paths = self.names(walk_filtered(self.root))
+        self.assertEqual(paths, sorted(paths))
+
+    def test_missing_directory(self) -> None:
+        with self.assertRaises(NotADirectoryError):
+            walk_filtered(self.root / "nope")
+
+
