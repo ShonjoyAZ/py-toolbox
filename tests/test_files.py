@@ -243,3 +243,5 @@ class TailTests(unittest.TestCase):
         self.assertEqual(tail(path, 3), ["line-9997", "line-9998", "line-9999"])
 
 
+if __name__ == "__main__":
+    unittest.main()
