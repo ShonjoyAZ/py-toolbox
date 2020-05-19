@@ -187,3 +187,23 @@ class JsonTests(unittest.TestCase):
             read_json(broken)
 
 
+class UniquePathTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def test_returns_input_when_free(self) -> None:
+        self.assertEqual(unique_path(self.root / "new.txt"), self.root / "new.txt")
+
+    def test_increments_suffix(self) -> None:
+        (self.root / "report.txt").write_text("1", encoding="utf-8")
+        self.assertEqual(unique_path(self.root / "report.txt").name, "report-1.txt")
+        (self.root / "report-1.txt").write_text("2", encoding="utf-8")
+        self.assertEqual(unique_path(self.root / "report.txt").name, "report-2.txt")
+
+    def test_handles_files_without_extension(self) -> None:
+        (self.root / "Makefile").write_text("all:", encoding="utf-8")
+        self.assertEqual(unique_path(self.root / "Makefile").name, "Makefile-1")
+
+
