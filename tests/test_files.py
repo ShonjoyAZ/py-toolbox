@@ -207,3 +207,39 @@ class UniquePathTests(unittest.TestCase):
         self.assertEqual(unique_path(self.root / "Makefile").name, "Makefile-1")
 
 
+class TailTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+
+    def write(self, name: str, text: str) -> Path:
+        path = self.root / name
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_returns_last_lines(self) -> None:
+        path = self.write("log.txt", "a\nb\nc\nd\ne\n")
+        self.assertEqual(tail(path, 2), ["d", "e"])
+        self.assertEqual(tail(path, 10), ["a", "b", "c", "d", "e"])
+
+    def test_handles_missing_trailing_newline(self) -> None:
+        path = self.write("log.txt", "a\nb\nc")
+        self.assertEqual(tail(path, 1), ["c"])
+        self.assertEqual(tail(path, 3), ["a", "b", "c"])
+
+    def test_empty_file(self) -> None:
+        self.assertEqual(tail(self.write("empty.txt", ""), 5), [])
+
+    def test_zero_or_negative_lines(self) -> None:
+        path = self.write("log.txt", "a\nb\n")
+        self.assertEqual(tail(path, 0), [])
+        with self.assertRaises(ValueError):
+            tail(path, -1)
+
+    def test_large_file_spans_read_blocks(self) -> None:
+        content = "".join(f"line-{index}\n" for index in range(10_000))
+        path = self.write("big.log", content)
+        self.assertEqual(tail(path, 3), ["line-9997", "line-9998", "line-9999"])
+
+
