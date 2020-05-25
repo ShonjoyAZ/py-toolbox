@@ -19,3 +19,23 @@ __all__ = [
 ]
 
 
+def chunks(items: Iterable[T], size: int) -> Iterator[list[T]]:
+    """Split *items* into lists of at most *size* elements.
+
+    The final chunk holds the remainder and may be shorter.
+
+    >>> list(chunks([1, 2, 3, 4, 5], 2))
+    [[1, 2], [3, 4], [5]]
+    """
+    if size < 1:
+        raise ValueError(f"size must be >= 1, got {size}")
+    buffer: list[T] = []
+    for item in items:
+        buffer.append(item)
+        if len(buffer) == size:
+            yield buffer
+            buffer = []
+    if buffer:
+        yield buffer
+
+
