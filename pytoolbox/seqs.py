@@ -39,3 +39,27 @@ def chunks(items: Iterable[T], size: int) -> Iterator[list[T]]:
         yield buffer
 
 
+def unique_preserve_order(items: Iterable[T]) -> list[T]:
+    """Drop duplicates while keeping the first occurrence order.
+
+    Works for unhashable items too, at the cost of a linear scan.
+
+    >>> unique_preserve_order([3, 1, 3, 2, 1])
+    [3, 1, 2]
+    """
+    seen_hashable: set[Any] = set()
+    seen_other: list[Any] = []
+    result: list[T] = []
+    for item in items:
+        try:
+            if item in seen_hashable:
+                continue
+            seen_hashable.add(item)
+        except TypeError:
+            if item in seen_other:
+                continue
+            seen_other.append(item)
+        result.append(item)
+    return result
+
+
