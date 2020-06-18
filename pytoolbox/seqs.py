@@ -85,3 +85,10 @@ def flatten(items: Iterable[Any], depth: int | None = None) -> list[Any]:
     return result
 
 
+def _is_nested(item: Any) -> bool:
+    """Return True for iterables that should be descended into."""
+    if isinstance(item, (str, bytes, bytearray, dict)):
+        return False
+    return isinstance(item, Iterable)
+
+
