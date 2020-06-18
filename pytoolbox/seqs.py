@@ -63,3 +63,25 @@ def unique_preserve_order(items: Iterable[T]) -> list[T]:
     return result
 
 
+def flatten(items: Iterable[Any], depth: int | None = None) -> list[Any]:
+    """Flatten nested iterables (lists, tuples, generators) into a single list.
+
+    Strings, bytes and mappings are treated as leaves. ``depth`` limits how
+    many levels are unwrapped; ``None`` means "all of them".
+
+    >>> flatten([1, [2, [3, [4]]]])
+    [1, 2, 3, 4]
+    >>> flatten([1, [2, [3, [4]]]], depth=1)
+    [1, 2, [3, [4]]]
+    """
+    if depth is not None and depth < 0:
+        raise ValueError(f"depth must be >= 0, got {depth}")
+    result: list[Any] = []
+    for item in items:
+        if _is_nested(item) and depth != 0:
+            result.extend(flatten(item, None if depth is None else depth - 1))
+        else:
+            result.append(item)
+    return result
+
+
