@@ -107,3 +107,21 @@ def group_by(items: Iterable[T], key: Callable[[T], K] | str) -> dict[Any, list[
     return grouped
 
 
+def _resolver(key: Callable[[T], Any] | str) -> Callable[[T], Any]:
+    """Build a key function from a callable or a field name."""
+    if callable(key):
+        return key
+    if not isinstance(key, str):
+        raise TypeError("key must be a callable or a string field name")
+
+    def resolve(item: T) -> Any:
+        if hasattr(item, key):
+            return getattr(item, key)
+        try:
+            return item[key]  # type: ignore[index]
+        except TypeError as exc:
+            raise KeyError(f"cannot resolve field {key!r} on {item!r}") from exc
+
+    return resolve
+
+
