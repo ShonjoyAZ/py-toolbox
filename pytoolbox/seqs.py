@@ -92,3 +92,18 @@ def _is_nested(item: Any) -> bool:
     return isinstance(item, Iterable)
 
 
+def group_by(items: Iterable[T], key: Callable[[T], K] | str) -> dict[Any, list[T]]:
+    """Group *items* by ``key``, a callable or an attribute/mapping name.
+
+    Group order follows first appearance; members keep their input order.
+
+    >>> group_by(["ant", "bee", "ape"], key=lambda word: word[0])
+    {'a': ['ant', 'ape'], 'b': ['bee']}
+    """
+    resolver = _resolver(key)
+    grouped: dict[Any, list[T]] = {}
+    for item in items:
+        grouped.setdefault(resolver(item), []).append(item)
+    return grouped
+
+
