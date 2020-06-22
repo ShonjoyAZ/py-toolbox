@@ -125,3 +125,16 @@ def _resolver(key: Callable[[T], Any] | str) -> Callable[[T], Any]:
     return resolve
 
 
+def partition(items: Iterable[T], predicate: Callable[[T], bool]) -> tuple[list[T], list[T]]:
+    """Split *items* into ``(matching, rest)``, keeping order on both sides.
+
+    >>> partition(range(6), lambda n: n % 2 == 0)
+    ([0, 2, 4], [1, 3, 5])
+    """
+    matched: list[T] = []
+    rest: list[T] = []
+    for item in items:
+        (matched if predicate(item) else rest).append(item)
+    return matched, rest
+
+
