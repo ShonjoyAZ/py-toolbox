@@ -138,3 +138,24 @@ def partition(items: Iterable[T], predicate: Callable[[T], bool]) -> tuple[list[
     return matched, rest
 
 
+def sliding_window(
+    items: Sequence[T] | Iterable[T],
+    size: int,
+    step: int = 1,
+) -> Iterator[tuple[T, ...]]:
+    """Yield overlapping windows of *size* elements, advancing by *step*.
+
+    >>> list(sliding_window([1, 2, 3, 4], 2))
+    [(1, 2), (2, 3), (3, 4)]
+    >>> list(sliding_window([1, 2, 3, 4], 2, step=2))
+    [(1, 2), (3, 4)]
+    """
+    if size < 1:
+        raise ValueError(f"size must be >= 1, got {size}")
+    if step < 1:
+        raise ValueError(f"step must be >= 1, got {step}")
+    data = list(items)
+    for start in range(0, len(data) - size + 1, step):
+        yield tuple(data[start : start + size])
+
+
