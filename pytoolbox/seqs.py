@@ -159,3 +159,17 @@ def sliding_window(
         yield tuple(data[start : start + size])
 
 
+def first_or_none(items: Iterable[T], predicate: Callable[[T], bool] | None = None) -> T | None:
+    """Return the first item matching *predicate*, or ``None`` when absent.
+
+    Without a predicate the first item of the iterable is returned.
+
+    >>> first_or_none([1, 2, 3], lambda n: n > 1)
+    2
+    >>> first_or_none([], lambda n: n > 1) is None
+    True
+    """
+    for item in items:
+        if predicate is None or predicate(item):
+            return item
+    return None
