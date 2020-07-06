@@ -16,3 +16,9 @@ from pytoolbox.seqs import (
 )
 
 
+@dataclass
+class Item:
+    name: str
+    category: str
+
+
