@@ -84,3 +84,30 @@ class FlattenTests(unittest.TestCase):
             flatten([1], depth=-1)
 
 
+class GroupByTests(unittest.TestCase):
+    def test_callable_key(self) -> None:
+        self.assertEqual(
+            group_by(["ant", "bee", "ape"], key=lambda word: word[0]),
+            {"a": ["ant", "ape"], "b": ["bee"]},
+        )
+
+    def test_attribute_key(self) -> None:
+        items = [Item("a", "x"), Item("b", "y"), Item("c", "x")]
+        grouped = group_by(items, key="category")
+        self.assertEqual(list(grouped), ["x", "y"])
+        self.assertEqual([item.name for item in grouped["x"]], ["a", "c"])
+
+    def test_mapping_key(self) -> None:
+        rows = [{"kind": "a", "v": 1}, {"kind": "b", "v": 2}, {"kind": "a", "v": 3}]
+        self.assertEqual(group_by(rows, key="kind"), {"a": [rows[0], rows[2]], "b": [rows[1]]})
+
+    def test_empty(self) -> None:
+        self.assertEqual(group_by([], key=lambda item: item), {})
+
+    def test_invalid_key(self) -> None:
+        with self.assertRaises(TypeError):
+            group_by([1], key=1)  # type: ignore[arg-type]
+        with self.assertRaises(KeyError):
+            group_by([1], key="missing")
+
+
