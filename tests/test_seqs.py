@@ -22,3 +22,28 @@ class Item:
     category: str
 
 
+class ChunksTests(unittest.TestCase):
+    def test_even_split(self) -> None:
+        self.assertEqual(list(chunks([1, 2, 3, 4], 2)), [[1, 2], [3, 4]])
+
+    def test_remainder_stays_in_last_chunk(self) -> None:
+        self.assertEqual(list(chunks([1, 2, 3, 4, 5], 2)), [[1, 2], [3, 4], [5]])
+
+    def test_size_one_and_oversized(self) -> None:
+        self.assertEqual(list(chunks([1, 2, 3], 1)), [[1], [2], [3]])
+        self.assertEqual(list(chunks([1, 2], 5)), [[1, 2]])
+
+    def test_empty_input(self) -> None:
+        self.assertEqual(list(chunks([], 3)), [])
+
+    def test_accepts_any_iterable(self) -> None:
+        self.assertEqual(list(chunks(iter("abcde"), 2)), [["a", "b"], ["c", "d"], ["e"]])
+        self.assertEqual(list(chunks((x * 2 for x in range(3)), 2)), [[0, 2], [4]])
+
+    def test_invalid_size(self) -> None:
+        for size in (0, -1):
+            with self.subTest(size=size):
+                with self.assertRaises(ValueError):
+                    list(chunks([1, 2], size))
+
+
