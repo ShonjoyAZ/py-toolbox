@@ -47,3 +47,17 @@ class ChunksTests(unittest.TestCase):
                     list(chunks([1, 2], size))
 
 
+class UniquePreserveOrderTests(unittest.TestCase):
+    def test_removes_duplicates(self) -> None:
+        self.assertEqual(unique_preserve_order([3, 1, 3, 2, 1]), [3, 1, 2])
+
+    def test_empty(self) -> None:
+        self.assertEqual(unique_preserve_order([]), [])
+
+    def test_unhashable_items(self) -> None:
+        self.assertEqual(unique_preserve_order([[1], [1], [2], [1]]), [[1], [2]])
+
+    def test_mixed_types(self) -> None:
+        self.assertEqual(unique_preserve_order([1, "1", 1.0, "1"]), [1, "1"])
+
+
