@@ -61,3 +61,26 @@ class UniquePreserveOrderTests(unittest.TestCase):
         self.assertEqual(unique_preserve_order([1, "1", 1.0, "1"]), [1, "1"])
 
 
+class FlattenTests(unittest.TestCase):
+    def test_recursive_flatten(self) -> None:
+        self.assertEqual(flatten([1, [2, [3, [4]]]]), [1, 2, 3, 4])
+
+    def test_depth_limit(self) -> None:
+        nested = [1, [2, [3, [4]]]]
+        self.assertEqual(flatten(nested, depth=0), nested)
+        self.assertEqual(flatten(nested, depth=1), [1, 2, [3, [4]]])
+        self.assertEqual(flatten(nested, depth=2), [1, 2, 3, [4]])
+
+    def test_strings_and_mappings_are_leaves(self) -> None:
+        self.assertEqual(flatten(["ab", "cd"]), ["ab", "cd"])
+        self.assertEqual(flatten([{"a": 1}, [{"b": 2}]]), [{"a": 1}, {"b": 2}])
+
+    def test_generators_and_tuples(self) -> None:
+        self.assertEqual(flatten([(1, 2), (x for x in (3, 4))]), [1, 2, 3, 4])
+
+    def test_empty_and_invalid_depth(self) -> None:
+        self.assertEqual(flatten([]), [])
+        with self.assertRaises(ValueError):
+            flatten([1], depth=-1)
+
+
