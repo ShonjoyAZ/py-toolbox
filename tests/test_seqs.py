@@ -111,3 +111,17 @@ class GroupByTests(unittest.TestCase):
             group_by([1], key="missing")
 
 
+class PartitionTests(unittest.TestCase):
+    def test_splits_preserving_order(self) -> None:
+        self.assertEqual(partition(range(6), lambda n: n % 2 == 0), ([0, 2, 4], [1, 3, 5]))
+
+    def test_all_on_one_side(self) -> None:
+        self.assertEqual(partition([1, 2], lambda n: n > 0), ([1, 2], []))
+        self.assertEqual(partition([], lambda n: True), ([], []))
+
+    def test_works_on_strings(self) -> None:
+        vowels, consonants = partition("hello", lambda char: char in "aeiou")
+        self.assertEqual(vowels, ["e", "o"])
+        self.assertEqual(consonants, ["h", "l", "l"])
+
+
