@@ -125,3 +125,28 @@ class PartitionTests(unittest.TestCase):
         self.assertEqual(consonants, ["h", "l", "l"])
 
 
+class SlidingWindowTests(unittest.TestCase):
+    def test_overlapping_windows(self) -> None:
+        self.assertEqual(list(sliding_window([1, 2, 3, 4], 2)), [(1, 2), (2, 3), (3, 4)])
+
+    def test_step(self) -> None:
+        self.assertEqual(list(sliding_window([1, 2, 3, 4], 2, step=2)), [(1, 2), (3, 4)])
+        self.assertEqual(list(sliding_window([1, 2, 3, 4, 5], 3, step=2)), [(1, 2, 3), (3, 4, 5)])
+
+    def test_window_larger_than_input(self) -> None:
+        self.assertEqual(list(sliding_window([1, 2], 3)), [])
+        self.assertEqual(list(sliding_window([], 1)), [])
+
+    def test_full_window(self) -> None:
+        self.assertEqual(list(sliding_window([1, 2, 3], 3)), [(1, 2, 3)])
+
+    def test_accepts_iterables(self) -> None:
+        self.assertEqual(list(sliding_window(iter("abc"), 2)), [("a", "b"), ("b", "c")])
+
+    def test_invalid_arguments(self) -> None:
+        with self.assertRaises(ValueError):
+            list(sliding_window([1], 0))
+        with self.assertRaises(ValueError):
+            list(sliding_window([1], 1, step=0))
+
+
