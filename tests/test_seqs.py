@@ -150,3 +150,21 @@ class SlidingWindowTests(unittest.TestCase):
             list(sliding_window([1], 1, step=0))
 
 
+class FirstOrNoneTests(unittest.TestCase):
+    def test_with_predicate(self) -> None:
+        self.assertEqual(first_or_none([1, 2, 3], lambda n: n > 1), 2)
+        self.assertIsNone(first_or_none([1, 2, 3], lambda n: n > 5))
+
+    def test_without_predicate(self) -> None:
+        self.assertEqual(first_or_none([1, 2, 3]), 1)
+        self.assertIsNone(first_or_none([]))
+
+    def test_short_circuits(self) -> None:
+        def explode(value: int) -> bool:
+            if value > 1:
+                raise AssertionError("iterated too far")
+            return True
+
+        self.assertEqual(first_or_none([1, 2, 3], explode), 1)
+
+
