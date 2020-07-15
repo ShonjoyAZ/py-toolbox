@@ -38,3 +38,10 @@ MINOR_WORDS = frozenset(
 _PUNCTUATION = re.compile(r"^(\W*)(.*?)(\W*)$", re.DOTALL)
 
 
+def _require_text(value: object, name: str = "text") -> str:
+    """Return *value* when it is a string, raise :class:`TypeError` otherwise."""
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a str, got {type(value).__name__}")
+    return value
+
+
