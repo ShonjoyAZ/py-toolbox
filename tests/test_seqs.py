@@ -168,3 +168,5 @@ class FirstOrNoneTests(unittest.TestCase):
         self.assertEqual(first_or_none([1, 2, 3], explode), 1)
 
 
+if __name__ == "__main__":
+    unittest.main()
