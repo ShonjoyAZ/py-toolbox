@@ -45,3 +45,46 @@ def _require_text(value: object, name: str = "text") -> str:
     return value
 
 
+def slugify(
+    text: str,
+    separator: str = "-",
+    *,
+    max_length: int | None = None,
+    allow_unicode: bool = False,
+) -> str:
+    """Turn *text* into a lowercase, separator-joined slug.
+
+    Accented characters are transliterated to ASCII unless ``allow_unicode``
+    is true, in which case letters of any script survive.
+
+    >>> slugify("Café del Mar!")
+    'cafe-del-mar'
+    >>> slugify("Привет мир", allow_unicode=True)
+    'привет-мир'
+    >>> slugify("  Hello,   World  ", separator="_")
+    'hello_world'
+    """
+    _require_text(text)
+    if not separator:
+        raise ValueError("separator must not be empty")
+    if max_length is not None and max_length < 0:
+        raise ValueError(f"max_length must be >= 0, got {max_length}")
+
+    decomposed = unicodedata.normalize("NFKD", text)
+    if allow_unicode:
+        stripped = "".join(char for char in decomposed if not unicodedata.combining(char))
+        allowed = r"[^\w]+"
+        slug = re.sub(allowed, separator, stripped.lower(), flags=re.UNICODE)
+        slug = re.sub(r"_+", separator, slug)
+    else:
+        ascii_text = decomposed.encode("ascii", "ignore").decode("ascii").lower()
+        slug = re.sub(r"[^a-z0-9]+", lambda _match: separator, ascii_text)
+
+    slug = _collapse(slug, separator)
+    if max_length is not None and len(slug) > max_length:
+        slug = slug[:max_length]
+        while slug.endswith(separator):
+            slug = slug[: -len(separator)]
+    return slug
+
+
