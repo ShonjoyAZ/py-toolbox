@@ -88,3 +88,9 @@ def slugify(
     return slug
 
 
+def _collapse(slug: str, separator: str) -> str:
+    """Collapse repeated separators and trim them from both ends."""
+    pattern = re.compile(rf"(?:{re.escape(separator)})+")
+    return pattern.sub(separator, slug).strip(separator)
+
+
