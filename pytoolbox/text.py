@@ -94,3 +94,27 @@ def _collapse(slug: str, separator: str) -> str:
     return pattern.sub(separator, slug).strip(separator)
 
 
+def truncate(text: str, max_length: int, ellipsis: str = "...") -> str:
+    """Shorten *text* to at most *max_length* characters, appending *ellipsis*.
+
+    The ellipsis is counted in the budget, so the result never exceeds
+    *max_length*. Trailing whitespace left by the cut is dropped.
+
+    >>> truncate("hello world", 8)
+    'hello...'
+    >>> truncate("short", 10)
+    'short'
+    >>> truncate("abcdef", 2, "…")
+    'a…'
+    """
+    _require_text(text)
+    _require_text(ellipsis, "ellipsis")
+    if max_length < 0:
+        raise ValueError(f"max_length must be >= 0, got {max_length}")
+    if len(text) <= max_length:
+        return text
+    if max_length <= len(ellipsis):
+        return ellipsis[:max_length]
+    return text[: max_length - len(ellipsis)].rstrip() + ellipsis
+
+
