@@ -152,3 +152,12 @@ def titlecase_smart(text: str) -> str:
     return " ".join(result)
 
 
+def _keeps_its_case(token: str) -> bool:
+    """Return True for acronyms (``API``) and camel-cased tokens (``iPhone``)."""
+    if len(token) < 2:
+        return False
+    if token.isupper():
+        return any(char.isalpha() for char in token)
+    return any(char.isupper() for char in token[1:])
+
+
