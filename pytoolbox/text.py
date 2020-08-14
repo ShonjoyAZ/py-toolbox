@@ -161,3 +161,51 @@ def _keeps_its_case(token: str) -> bool:
     return any(char.isupper() for char in token[1:])
 
 
+def word_wrap(
+    text: str,
+    width: int = 79,
+    *,
+    initial_indent: str = "",
+    subsequent_indent: str | None = None,
+) -> str:
+    """Greedily wrap *text* to *width* columns, keeping existing newlines.
+
+    Blank input lines stay blank, and words longer than *width* are never
+    broken apart.
+
+    >>> word_wrap("one two three four", width=7)
+    'one two\\nthree\\nfour'
+    """
+    _require_text(text)
+    _require_text(initial_indent, "initial_indent")
+    if subsequent_indent is None:
+        subsequent_indent = initial_indent
+    _require_text(subsequent_indent, "subsequent_indent")
+    if width < 1:
+        raise ValueError(f"width must be >= 1, got {width}")
+
+    lines: list[str] = []
+    first_line = True
+    for paragraph in text.split("\n"):
+        if not paragraph.strip():
+            lines.append("")
+            first_line = False
+            continue
+        indent = initial_indent if first_line else subsequent_indent
+        current = indent
+        has_word = False
+        for word in paragraph.split():
+            if not has_word:
+                current = indent + word
+                has_word = True
+            elif len(current) + 1 + len(word) <= width:
+                current = f"{current} {word}"
+            else:
+                lines.append(current)
+                current = subsequent_indent + word
+        if has_word:
+            lines.append(current)
+        first_line = False
+    return "\n".join(lines)
+
+
