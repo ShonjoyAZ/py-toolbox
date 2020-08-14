@@ -118,3 +118,37 @@ def truncate(text: str, max_length: int, ellipsis: str = "...") -> str:
     return text[: max_length - len(ellipsis)].rstrip() + ellipsis
 
 
+def titlecase_smart(text: str) -> str:
+    """Title-case *text* while leaving acronyms and minor words alone.
+
+    Minor words (``of``, ``the``, ``and``, ...) stay lowercase in the middle of
+    the string, and tokens that are already upper- or camel-cased keep their
+    shape.
+
+    >>> titlecase_smart("the lord of the rings")
+    'The Lord of the Rings'
+    >>> titlecase_smart("HTTP API guide")
+    'HTTP API Guide'
+    """
+    _require_text(text)
+    words = text.split()
+    if not words:
+        return ""
+    last = len(words) - 1
+    result: list[str] = []
+    for index, word in enumerate(words):
+        match = _PUNCTUATION.match(word)
+        prefix, core, suffix = match.group(1), match.group(2), match.group(3)
+        if not core:
+            result.append(word)
+            continue
+        if _keeps_its_case(core):
+            result.append(word)
+            continue
+        if 0 < index < last and core.lower() in MINOR_WORDS:
+            result.append(prefix + core.lower() + suffix)
+            continue
+        result.append(prefix + core[:1].upper() + core[1:].lower() + suffix)
+    return " ".join(result)
+
+
