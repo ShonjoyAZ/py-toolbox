@@ -237,3 +237,11 @@ def is_palindrome(
     return kept == kept[::-1]
 
 
+def strip_ansi(text: str) -> str:
+    """Remove ANSI escape sequences (colors, cursor moves, hyperlinks).
+
+    >>> strip_ansi("\\x1b[31mred\\x1b[0m")
+    'red'
+    """
+    _require_text(text)
+    return ANSI_PATTERN.sub("", text)
