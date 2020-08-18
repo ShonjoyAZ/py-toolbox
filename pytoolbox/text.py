@@ -209,3 +209,31 @@ def word_wrap(
     return "\n".join(lines)
 
 
+def is_palindrome(
+    text: str,
+    *,
+    ignore_case: bool = True,
+    ignore_non_alnum: bool = True,
+) -> bool:
+    """Check whether *text* reads the same forwards and backwards.
+
+    Punctuation and whitespace are ignored by default, so
+    ``"A man, a plan, a canal: Panama"`` is a palindrome. Input with no
+    comparable characters at all (such as ``""``) is not a palindrome.
+
+    >>> is_palindrome("A man, a plan, a canal: Panama")
+    True
+    >>> is_palindrome("été")
+    True
+    >>> is_palindrome("")
+    False
+    """
+    _require_text(text)
+    kept = text if not ignore_non_alnum else "".join(char for char in text if char.isalnum())
+    if ignore_case:
+        kept = kept.casefold()
+    if not kept:
+        return False
+    return kept == kept[::-1]
+
+
