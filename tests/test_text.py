@@ -84,3 +84,31 @@ class TruncateTests(unittest.TestCase):
             truncate(123, 5)  # type: ignore[arg-type]
 
 
+class TitlecaseSmartTests(unittest.TestCase):
+    def test_minor_words_stay_lowercase(self) -> None:
+        self.assertEqual(titlecase_smart("the lord of the rings"), "The Lord of the Rings")
+        self.assertEqual(titlecase_smart("a tale of two cities"), "A Tale of Two Cities")
+
+    def test_first_and_last_word_are_capitalised(self) -> None:
+        self.assertEqual(titlecase_smart("what are you made of"), "What Are You Made Of")
+
+    def test_acronyms_and_camel_case_are_preserved(self) -> None:
+        self.assertEqual(titlecase_smart("HTTP API guide"), "HTTP API Guide")
+        self.assertEqual(titlecase_smart("using iPhone apps"), "Using iPhone Apps")
+        self.assertEqual(titlecase_smart("JSON and YAML"), "JSON and YAML")
+
+    def test_punctuation_is_kept(self) -> None:
+        self.assertEqual(titlecase_smart("the end."), "The End.")
+        self.assertEqual(titlecase_smart("(the wire)"), "(The Wire)")
+
+    def test_degenerate_input(self) -> None:
+        self.assertEqual(titlecase_smart(""), "")
+        self.assertEqual(titlecase_smart("   "), "")
+        self.assertEqual(titlecase_smart("word"), "Word")
+        self.assertEqual(titlecase_smart("!?"), "!?")
+
+    def test_all_caps_tokens_are_left_alone(self) -> None:
+        self.assertEqual(titlecase_smart("HELLO  WORLD"), "HELLO WORLD")
+        self.assertEqual(titlecase_smart("the NASA story"), "The NASA Story")
+
+
