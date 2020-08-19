@@ -59,3 +59,28 @@ class SlugifyTests(unittest.TestCase):
             slugify(None)  # type: ignore[arg-type]
 
 
+class TruncateTests(unittest.TestCase):
+    def test_short_text_is_untouched(self) -> None:
+        self.assertEqual(truncate("short", 10), "short")
+        self.assertEqual(truncate("exact", 5), "exact")
+        self.assertEqual(truncate("", 5), "")
+
+    def test_ellipsis_counts_towards_budget(self) -> None:
+        self.assertEqual(truncate("hello world", 8), "hello...")
+        self.assertEqual(len(truncate("hello world", 8)), 8)
+        self.assertEqual(truncate("abcdefghij", 5), "ab...")
+
+    def test_custom_and_short_ellipsis(self) -> None:
+        self.assertEqual(truncate("abcdefghij", 6, "…"), "abcde…")
+        self.assertEqual(truncate("abcdefghij", 2, "…"), "a…")
+        self.assertEqual(truncate("abcdefghij", 2), "..")  # budget below ellipsis width
+        self.assertEqual(truncate("abcdefghij", 0), "")
+        self.assertEqual(truncate("abcdefghij", 3, ""), "abc")
+
+    def test_validation(self) -> None:
+        with self.assertRaises(ValueError):
+            truncate("abc", -1)
+        with self.assertRaises(TypeError):
+            truncate(123, 5)  # type: ignore[arg-type]
+
+
