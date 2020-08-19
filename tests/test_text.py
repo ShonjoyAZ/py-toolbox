@@ -14,3 +14,48 @@ from pytoolbox.text import (
 )
 
 
+class SlugifyTests(unittest.TestCase):
+    def test_plain_sentence(self) -> None:
+        self.assertEqual(slugify("Hello World"), "hello-world")
+
+    def test_strips_accents(self) -> None:
+        self.assertEqual(slugify("Café del Mar!"), "cafe-del-mar")
+        self.assertEqual(slugify("Ünïcödé Déjà Vu"), "unicode-deja-vu")
+        self.assertEqual(slugify("Ångström"), "angstrom")
+        self.assertEqual(slugify("Crème Brûlée"), "creme-brulee")
+
+    def test_keeps_unicode_when_allowed(self) -> None:
+        self.assertEqual(slugify("Привет мир", allow_unicode=True), "привет-мир")
+        self.assertEqual(slugify("日本語 text", allow_unicode=True), "日本語-text")
+        self.assertEqual(slugify("Café del Mar", allow_unicode=True), "cafe-del-mar")
+
+    def test_collapses_punctuation_and_whitespace(self) -> None:
+        self.assertEqual(slugify("  Hello,   World  "), "hello-world")
+        self.assertEqual(slugify("a -- b __ c"), "a-b-c")
+        self.assertEqual(slugify("déjà   vu?!"), "deja-vu")
+
+    def test_empty_and_punctuation_only(self) -> None:
+        self.assertEqual(slugify(""), "")
+        self.assertEqual(slugify("   "), "")
+        self.assertEqual(slugify("!@#$%^&*()"), "")
+        self.assertEqual(slugify("—"), "")
+
+    def test_custom_separator(self) -> None:
+        self.assertEqual(slugify("Hello World", separator="_"), "hello_world")
+        self.assertEqual(slugify("Hello World", separator="."), "hello.world")
+        self.assertEqual(slugify("Hello World", separator="::"), "hello::world")
+
+    def test_max_length_does_not_leave_trailing_separator(self) -> None:
+        self.assertEqual(slugify("hello brave new world", max_length=12), "hello-brave")
+        self.assertEqual(slugify("hello world", max_length=6), "hello")
+        self.assertEqual(slugify("hello world", max_length=0), "")
+
+    def test_validation(self) -> None:
+        with self.assertRaises(ValueError):
+            slugify("text", separator="")
+        with self.assertRaises(ValueError):
+            slugify("text", max_length=-1)
+        with self.assertRaises(TypeError):
+            slugify(None)  # type: ignore[arg-type]
+
+
