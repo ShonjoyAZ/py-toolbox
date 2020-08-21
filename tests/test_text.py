@@ -145,3 +145,29 @@ class WordWrapTests(unittest.TestCase):
             word_wrap("text", width=0)
 
 
+class PalindromeTests(unittest.TestCase):
+    def test_classic_phrases(self) -> None:
+        self.assertTrue(is_palindrome("A man, a plan, a canal: Panama"))
+        self.assertTrue(is_palindrome("Never odd or even"))
+        self.assertFalse(is_palindrome("Not a palindrome"))
+
+    def test_unicode_and_case(self) -> None:
+        self.assertTrue(is_palindrome("été"))
+        self.assertTrue(is_palindrome("KAYAK"))
+        self.assertFalse(is_palindrome("Kayak", ignore_case=False))
+
+    def test_empty_input_is_not_a_palindrome(self) -> None:
+        self.assertFalse(is_palindrome(""))
+        self.assertFalse(is_palindrome("   "))
+        self.assertFalse(is_palindrome("!!!"))
+
+    def test_single_character(self) -> None:
+        self.assertTrue(is_palindrome("a"))
+
+    def test_flags(self) -> None:
+        self.assertFalse(is_palindrome("ab, ba", ignore_non_alnum=False))
+        self.assertTrue(is_palindrome("ab, ba"))
+        with self.assertRaises(TypeError):
+            is_palindrome(42)  # type: ignore[arg-type]
+
+
