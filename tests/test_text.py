@@ -112,3 +112,36 @@ class TitlecaseSmartTests(unittest.TestCase):
         self.assertEqual(titlecase_smart("the NASA story"), "The NASA Story")
 
 
+class WordWrapTests(unittest.TestCase):
+    def test_wraps_at_width(self) -> None:
+        self.assertEqual(word_wrap("one two three four", width=7), "one two\nthree\nfour")
+
+    def test_every_line_fits_the_width(self) -> None:
+        text = "the quick brown fox jumps over the lazy dog again and again"
+        wrapped = word_wrap(text, width=12)
+        for line in wrapped.split("\n"):
+            self.assertLessEqual(len(line), 12)
+        self.assertEqual(wrapped.replace("\n", " "), text)
+
+    def test_long_words_are_not_split(self) -> None:
+        wrapped = word_wrap("a supercalifragilisticexpialidocious b", width=5)
+        self.assertIn("supercalifragilisticexpialidocious", wrapped.split("\n"))
+
+    def test_existing_paragraph_breaks_survive(self) -> None:
+        self.assertEqual(word_wrap("a b\n\nc d", width=10), "a b\n\nc d")
+        self.assertEqual(word_wrap("line one\nline two", width=40), "line one\nline two")
+
+    def test_indentation(self) -> None:
+        self.assertEqual(word_wrap("a b c", width=20, initial_indent="> "), "> a b c")
+        self.assertEqual(
+            word_wrap("a b c d", width=6, initial_indent="> ", subsequent_indent="  "),
+            "> a b\n  c d",
+        )
+
+    def test_degenerate_input(self) -> None:
+        self.assertEqual(word_wrap("", width=10), "")
+        self.assertEqual(word_wrap("   ", width=10), "")
+        with self.assertRaises(ValueError):
+            word_wrap("text", width=0)
+
+
