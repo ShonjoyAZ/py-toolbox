@@ -171,3 +171,19 @@ class PalindromeTests(unittest.TestCase):
             is_palindrome(42)  # type: ignore[arg-type]
 
 
+class StripAnsiTests(unittest.TestCase):
+    def test_color_codes(self) -> None:
+        self.assertEqual(strip_ansi("\x1b[31mred\x1b[0m text"), "red text")
+        self.assertEqual(strip_ansi("\x1b[1;32mbold green\x1b[m"), "bold green")
+
+    def test_osc_hyperlinks(self) -> None:
+        self.assertEqual(strip_ansi("\x1b]8;;https://example.com\x07link\x1b]8;;\x07"), "link")
+
+    def test_plain_text_is_untouched(self) -> None:
+        self.assertEqual(strip_ansi("plain text"), "plain text")
+        self.assertEqual(strip_ansi(""), "")
+
+    def test_multiple_sequences(self) -> None:
+        self.assertEqual(strip_ansi("\x1b[2J\x1b[Hclear\x1b[0m"), "clear")
+
+
