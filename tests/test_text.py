@@ -187,3 +187,5 @@ class StripAnsiTests(unittest.TestCase):
         self.assertEqual(strip_ansi("\x1b[2J\x1b[Hclear\x1b[0m"), "clear")
 
 
+if __name__ == "__main__":
+    unittest.main()
