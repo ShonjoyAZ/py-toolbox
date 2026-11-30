@@ -38,7 +38,7 @@ class SlugifyTests(unittest.TestCase):
         self.assertEqual(slugify(""), "")
         self.assertEqual(slugify("   "), "")
         self.assertEqual(slugify("!@#$%^&*()"), "")
-        self.assertEqual(slugify("—"), "")
+        self.assertEqual(slugify("-"), "")
 
     def test_custom_separator(self) -> None:
         self.assertEqual(slugify("Hello World", separator="_"), "hello_world")

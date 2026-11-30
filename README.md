@@ -1,6 +1,6 @@
 # py-toolbox
 
-Tiny, dependency-free Python helpers for text, dates, files and sequences — as a library and as a `pytoolbox` CLI.
+Tiny, dependency-free Python helpers for text, dates, files and sequences - as a library and as a `pytoolbox` CLI.
 
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](https://www.python.org)
 [![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](pyproject.toml)
@@ -15,16 +15,16 @@ byte boundary and negative durations.
 
 ## Features
 
-- **Text** — `slugify` (with accent transliteration and optional Unicode),
+- **Text** - `slugify` (with accent transliteration and optional Unicode),
   `truncate` with ellipsis budgeting, `titlecase_smart` that keeps acronyms and
   minor words intact, `word_wrap`, `is_palindrome`, `strip_ansi`.
-- **Dates** — `parse_duration("1h30m")` to `timedelta`, `humanize_delta`,
+- **Dates** - `parse_duration("1h30m")` to `timedelta`, `humanize_delta`,
   `date_range`, `is_weekend`, `next_weekday`, `month_bounds`.
-- **Files** — `human_size`, atomic `safe_write`, `walk_filtered` with glob
+- **Files** - `human_size`, atomic `safe_write`, `walk_filtered` with glob
   include/exclude, `read_json` / `write_json`, `unique_path`, `tail`.
-- **Sequences** — `chunks`, `unique_preserve_order`, `flatten`, `group_by`,
+- **Sequences** - `chunks`, `unique_preserve_order`, `flatten`, `group_by`,
   `partition`, `sliding_window`, `first_or_none`.
-- **CLI** — five subcommands (`slug`, `size`, `duration`, `wrap`,
+- **CLI** - five subcommands (`slug`, `size`, `duration`, `wrap`,
   `json-pretty`) that read arguments *or* stdin, so they slot into pipelines.
 - **Zero dependencies**, fully annotated code that ships a `py.typed` marker,
   no global state and no configuration files.
@@ -54,10 +54,10 @@ $ python -m pytoolbox --version
 ### Command line
 
 ```console
-$ pytoolbox slug "Café del Mar — Live at 10:30pm!"
+$ pytoolbox slug "Café del Mar - Live at 10:30pm!"
 cafe-del-mar-live-at-10-30pm
 
-$ pytoolbox slug "Café del Mar — Live at 10:30pm!" --max-length 12
+$ pytoolbox slug "Café del Mar - Live at 10:30pm!" --max-length 12
 cafe-del-mar
 
 $ echo "1h30m" | pytoolbox duration
@@ -242,4 +242,4 @@ $ python3 -c "import doctest, pytoolbox.text as t, pytoolbox.files as f, pytoolb
 
 ## License
 
-Released under the [MIT License](LICENSE) — Copyright (c) 2025 Shonjoy.
+Released under the [MIT License](LICENSE) - Copyright (c) 2025 Shonjoy.
